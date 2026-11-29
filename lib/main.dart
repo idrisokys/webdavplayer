@@ -23,7 +23,7 @@ const _videoExt = {
 };
 const _watchedRatio = 0.95;
 const _speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0];
-const _holdSpeed = 3.0; // oynaticiya / sag tusa basili tutunca
+const _holdSpeed = 4.0; // oynaticiya / sag tusa basili tutunca
 const _deviceRoot = '/storage/emulated/0';
 const _landscapeOnly = [
   DeviceOrientation.landscapeLeft,
@@ -1045,8 +1045,6 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     }
     if (!mounted) return;
     _exitSelect();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Listeden çıkarıldı')));
   }
 
   Future<void> _renameFolder(WlFolder f) async {
@@ -1336,17 +1334,9 @@ class _BrowserScreenState extends State<BrowserScreen> {
 
   Future<void> _addSelected() async {
     if (selected.isEmpty) return;
-    final r = await WatchlistStore.instance
+    await WatchlistStore.instance
         .addAll(selected.values.toList(), folder: widget.targetFolder);
     if (!mounted) return;
-    final parts = <String>[
-      if (r.added > 0) '${r.added} öğe eklendi',
-      if (r.moved > 0) '${r.moved} öğe klasöre taşındı',
-    ];
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
-          parts.isEmpty ? 'Seçilenler zaten listede' : parts.join(', ')),
-    ));
     setState(selected.clear);
   }
 
@@ -1371,9 +1361,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
         items = items.where((i) => !keys.contains(i.key)).toList();
         selected.clear();
       });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${keys.length} öğe gizlendi'),
-      ));
       return;
     }
     final k = widget.listKey;
@@ -1690,12 +1677,6 @@ class _PlayerScreenState extends State<PlayerScreen>
     _subs.add(player.stream.completed.listen((c) {
       if (c) _onCompleted();
     }));
-    _subs.add(player.stream.error.listen((e) {
-      if (!mounted || e.isEmpty) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Oynatma hatasi: $e')),
-      );
-    }));
 
     await player.open(
       Media(
@@ -1810,7 +1791,7 @@ class _PlayerScreenState extends State<PlayerScreen>
       if (e is KeyDownEvent) {
         _rightHeld = false;
         _rightHoldTimer?.cancel();
-        // 350 ms basili kalirsa 3x hizli oynat
+        // 350 ms basili kalirsa 4x hizli oynat
         _rightHoldTimer = Timer(const Duration(milliseconds: 350), () {
           _rightHeld = true;
           _startBoost();
@@ -1847,9 +1828,9 @@ class _PlayerScreenState extends State<PlayerScreen>
         k == LogicalKeyboardKey.mediaRewind) {
       _seekBy(shift ? -60 : -10);
     } else if (k == LogicalKeyboardKey.arrowUp) {
-      _changeSpeed(1);
+      _seekBy(60);
     } else if (k == LogicalKeyboardKey.arrowDown) {
-      _changeSpeed(-1);
+      _seekBy(-60);
     } else if (k == LogicalKeyboardKey.bracketRight) {
       _changeSpeed(1);
     } else if (k == LogicalKeyboardKey.bracketLeft) {
@@ -1871,7 +1852,7 @@ class _PlayerScreenState extends State<PlayerScreen>
     _seekBy(d.localPosition.dx < w / 2 ? -10 : 10);
   }
 
-  // ---- basili tut: 3x
+  // ---- basili tut: 4x
   void _startBoost() {
     if (_boost) return;
     _boost = true;
@@ -1982,7 +1963,7 @@ class _PlayerScreenState extends State<PlayerScreen>
               children: [
                 Icon(Icons.fast_forward, color: Colors.white, size: 20),
                 SizedBox(width: 6),
-                Text('3x',
+                Text('4x',
                     style: TextStyle(color: Colors.white, fontSize: 15)),
               ],
             ),

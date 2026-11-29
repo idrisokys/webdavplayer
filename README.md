@@ -18,11 +18,11 @@ parlaklik/ses hareketleri TV'de yoktur. Telefon/tablette mobil arayuz acilir.
 - Sunucuya (WebDAV) ulasilamazsa hata gosterilmez
 - Yurutme bicimi her zaman **Donanim (mediacodec)**
 - Izleme Listem harf sirasindadir
-- Oynatici: ekrana **basili tut = 3x**; sol yarida yukari/asagi kaydir = **parlaklik**,
+- Oynatici: ekrana **basili tut = 4x**; sol yarida yukari/asagi kaydir = **parlaklik**,
   sag yarida = **ses**; alt cubukta durdur/oynat, gecen ve kalan sure, kaydirma cubugu
 - Uygulama ikonu: assets/icon.png (CI flutter_launcher_icons ile uretir)
 - Kaldigin yerden devam; video adinin yaninda kirmizi izlenme yuzdesi (%)
-- Oynaticida TV kumandasi: OK oynat/duraklat, sol +-10 sn, sag tus kisa basis +10 sn / basili tut = 3x hizli oynat, yukari/asagi hiz
+- Oynaticida TV kumandasi: OK oynat/duraklat, sol +-10 sn, sag tus kisa basis +10 sn / basili tut = 4x hizli oynat, yukari +60 sn / asagi -60 sn
 
 ## Derleme
 1. Zip'i ac, icindekileri repo kokune koy, main dalina push et.
