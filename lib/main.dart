@@ -1486,6 +1486,9 @@ class _BrowserScreenState extends State<BrowserScreen> {
         onTap: () {
           if (!widget.selectMode && selected.isNotEmpty) {
             _toggle(it);
+          } else if (widget.selectMode && !kIsTv) {
+            // Dokunmatik (ekleme ekrani): tek dokunus = sec
+            _toggle(it);
           } else if (it.isDir) {
             _enter(it);
           } else if (widget.selectMode) {
@@ -1494,7 +1497,14 @@ class _BrowserScreenState extends State<BrowserScreen> {
             _play(it);
           }
         },
-        onLongPress: () => _toggle(it),
+        onLongPress: () {
+          if (widget.selectMode && !kIsTv && it.isDir) {
+            // Dokunmatik (ekleme ekrani): basili tut = klasor icerigini goster
+            _enter(it);
+          } else {
+            _toggle(it);
+          }
+        },
       ),
     );
   }
