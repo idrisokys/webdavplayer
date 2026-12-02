@@ -1260,19 +1260,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
     var u = widget.start.toString();
     if (!u.endsWith('/')) u = '$u/';
     stack = [Uri.parse(u)];
-    _scanVolumes();
     _load();
-  }
-
-  List<Directory> _volumes = [];
-
-  void _scanVolumes() {
-    if (!Platform.isAndroid) return;
-    try {
-      _volumes = findExternalVolumes();
-    } catch (_) {
-      _volumes = [];
-    }
   }
 
   bool get _atServerRoot => widget.selectMode && stack.length == 1;
@@ -1281,15 +1269,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
   String get _title {
     if (_atServerRoot) return 'Listeye ekle';
     final segs = stack.last.pathSegments.where((s) => s.isNotEmpty).toList();
-    if (_isLocal && stack.last.path.replaceAll(RegExp(r'/+$'), '') == _deviceRoot) {
-      return 'Cihaz belleği';
-    }
-    if (_isLocal) {
-      final cur = stack.last.toFilePath().replaceAll(RegExp(r'/+$'), '');
-      for (final v in _volumes) {
-        if (v.path == cur) return 'Harici disk (${cur.substring(cur.lastIndexOf('/') + 1)})';
-      }
-    }
     return segs.isEmpty ? 'Sunucu' : _decode(segs.last);
   }
 
@@ -1307,7 +1286,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
   }
 
   Future<void> _load() async {
-    if (_atServerRoot) _scanVolumes();
     setState(() {
       loading = true;
       error = null;
@@ -1406,11 +1384,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
     await _load();
   }
 
-  Future<void> _openDevice() async {
-    stack.add(Directory(_deviceRoot).uri);
-    await _load();
-  }
-
   Future<void> _play(DavItem it) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => PlayerScreen(cfg: kConfig, item: it),
@@ -1458,41 +1431,6 @@ class _BrowserScreenState extends State<BrowserScreen> {
         ),
         body: _body(),
       ),
-    );
-  }
-
-  Widget _deviceRow() {
-    return ListTile(
-      leading: const SizedBox(
-        width: 32,
-        child: Center(
-          child: Icon(Icons.phone_android,
-              color: Colors.lightGreenAccent, size: 28),
-        ),
-      ),
-      title: const Text('Cihazımdan ekle'),
-      subtitle: const Text('Telefondaki klasör ve videolar'),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: _openDevice,
-    );
-  }
-
-  Widget _volumeRow(Directory v) {
-    final id = v.path.substring(v.path.lastIndexOf('/') + 1);
-    return ListTile(
-      leading: const SizedBox(
-        width: 32,
-        child: Center(
-          child: Icon(Icons.usb, color: Colors.lightBlueAccent, size: 28),
-        ),
-      ),
-      title: const Text('Harici diskten ekle'),
-      subtitle: Text('USB HDD / SD kart ($id)'),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () async {
-        stack.add(v.uri);
-        await _load();
-      },
     );
   }
 
@@ -1562,16 +1500,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
   }
 
   Widget _body() {
-    // Sunucu kokunde "Cihazimdan ekle" satiri her durumda en ustte gorunur
-    final pre = <Widget>[
-      if (_atServerRoot) _deviceRow(),
-      if (_atServerRoot) const Divider(height: 1),
-      if (_atServerRoot)
-        for (final v in _volumes) ...[
-          _volumeRow(v),
-          const Divider(height: 1),
-        ],
-    ];
+    const pre = <Widget>[];
     final List<Widget>? tail = loading
         ? const [
             Padding(
