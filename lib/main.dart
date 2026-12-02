@@ -107,10 +107,16 @@ int naturalCompare(String a, String b) {
 // ============================================================================
 const _serverUrl = 'http://192.168.1.44:8080/';
 
+const _davUser = 'kullanici';
+const _davPass = 'sifre123';
+
 class Config {
   const Config();
   String get url => _serverUrl;
-  Map<String, String> get authHeaders => const {};
+  Map<String, String> get authHeaders => {
+        'Authorization':
+            'Basic ${base64Encode(utf8.encode('$_davUser:$_davPass'))}',
+      };
   bool get allowInsecure => false;
 }
 
@@ -939,6 +945,26 @@ class WatchlistScreen extends StatefulWidget {
 
 class _WatchlistScreenState extends State<WatchlistScreen> {
   final st = WatchlistStore.instance;
+
+  // Uygulama acilisinda sunucuya yalnizca bir kez baglanmayi dener (sessiz).
+  static bool _startupProbeDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.folderId == null && !_startupProbeDone) {
+      _startupProbeDone = true;
+      _probeServer();
+    }
+  }
+
+  Future<void> _probeServer() async {
+    try {
+      await propfind(kConfig, Uri.parse(kConfig.url));
+    } catch (_) {
+      // Baglanti kurulamazsa hicbir sey gosterilmez, tekrar denenmez.
+    }
+  }
 
   // secim (renkle gosterilir; bir sey secili ise secim modu aciktir)
   final Set<String> selFolders = {};

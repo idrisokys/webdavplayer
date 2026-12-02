@@ -8,7 +8,7 @@ TV modu acilista otomatik algilanir (cihaz Android TV / leanback ise): yalnizca 
 D-pad odak vurgusu, buyuk yazi, kucuk (32 MB) oynatma tamponu; "TV'yi kapat" ve
 parlaklik/ses hareketleri TV'de yoktur. Telefon/tablette mobil arayuz acilir.
 
-- Sunucu sabit: `http://192.168.1.44:8080/` (lib/main.dart icinde `_serverUrl`)
+- Sunucu sabit: `http://192.168.1.44:8080/` (lib/main.dart icinde `_serverUrl`); kullanici adi/sifre `_davUser` / `_davPass` (Basic auth). Acilista sunucuya bir kez sessizce baglanmayi dener
 - Acilis ekrani: Izleme Listem. Basligin yanindaki kucuk **+** ile sunucudan / cihazdan / harici diskten klasor-video ekle
 - Secim renkle gosterilir (onay kutusu yok). Dokunmatik: satira **uzun bas** = sec, sonra dokunarak ekle/cikar
 - Izleme Listem: sag ustteki **Listeden cikar** dugmesi secilenleri listeden kaldirir (sunucudaki dosyalar silinmez)
